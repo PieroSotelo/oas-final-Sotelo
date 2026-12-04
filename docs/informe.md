@@ -2,11 +2,11 @@
 ## Despliegue de Arquitectura Cloud basada en Microservicios y Contenedores (Modalidad Local)
 
 - **Curso:** OAS – Orquestadores y Automatización de Software
-- **Estudiante:** Piero Jesus Sotelo *(completar código de estudiante)*
+- **Estudiante:** Piero Jesus Sotelo
 - **Caso de Negocio:** VetCare — Plataforma de Gestión Veterinaria
 - **Fecha:** 4 de diciembre de 2026
 - **Repositorio GitHub:** *(agregar enlace al repositorio)*
-- **Enlace al Video:** *(agregar enlace YouTube no listado / Google Drive)*
+- **Enlace al Video:** https://youtu.be/Z8kSXYp_PCo
 
 ---
 

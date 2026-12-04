@@ -139,4 +139,4 @@ minikube stop
 ---
 
 ## Enlace al video (Entregable final)
-- Video demostrativo (6 a 8 minutos): `[PENDIENTE_AGREGAR_ENLACE_YOUTUBE_O_DRIVE]`
+- Video demostrativo (6 a 8 minutos): https://youtu.be/Z8kSXYp_PCo
