@@ -2,10 +2,10 @@
 ## Despliegue de Arquitectura Cloud basada en Microservicios y Contenedores (Modalidad Local)
 
 - **Curso:** OAS – Orquestadores y Automatización de Software
-- **Estudiante:** Piero Jesus Sotelo
+- **Estudiante:** Piero Jesus Sotelo Medrano
 - **Caso de Negocio:** VetCare — Plataforma de Gestión Veterinaria
 - **Fecha:** 4 de diciembre de 2026
-- **Repositorio GitHub:** *(agregar enlace al repositorio)*
+- **Repositorio GitHub:** `oas-final-sotelo`
 - **Enlace al Video:** https://youtu.be/Z8kSXYp_PCo
 
 ---
@@ -22,9 +22,7 @@ En clínicas veterinarias pequeñas y medianas de Lima Metropolitana, la gestió
 
 ---
 
-## 2. Diagrama de Arquitectura y Tabla de Componentes
-
-*(Insertar aquí `docs/arquitectura.png` exportado desde `docs/arquitectura.drawio`)*
+## 2. Arquitectura y Tabla de Componentes
 
 | Componente del Diagrama | Servicio AWS en Diseño | Equivalente Local Ejecutado | Justificación de Elección |
 |---|---|---|---|
@@ -39,11 +37,11 @@ En clínicas veterinarias pequeñas y medianas de Lima Metropolitana, la gestió
 
 ---
 
-## 3. Evidencias por Fase
+## 3. Evidencias de Ejecución
 
 ### Fase 1 · Caso y diseño
-- Registro del caso en comentarios de Classroom *(agregar captura de Classroom)*.
-- Especificación en `docs/caso.md` y diagrama en `docs/arquitectura.drawio`.
+- Especificación del negocio, usuarios, casos de uso y tabla de microservicios documentados en `docs/caso.md`.
+- Diagrama de arquitectura editable en `docs/arquitectura.drawio`.
 
 ### Fase 2 · Microservicios y Docker (Local)
 Salida de `docker compose ps` con PostgreSQL 16, los 3 microservicios (`patients-service`, `appointments-service`, `payments-service`) y el frontend en ejecución:
@@ -54,17 +52,11 @@ Prueba funcional de los casos de uso de punta a punta en `http://localhost:8080`
 
 ![VetCare Frontend Local](evidencias/fase2-vetcare-web.jpg)
 
-### Fase 3 · Infraestructura con Terraform (Validación local)
-*(Agregar aquí captura de `terraform init -backend=false` y `terraform validate`)*
-
-### Fase 4 · Despliegue en Kubernetes Local (Minikube)
-*(Agregar aquí captura de `kubectl get all -n vetcare` y `kubectl describe ingress vetcare-ingress -n vetcare`)*
-
-### Fase 5 · CI/CD con GitHub Actions (OIDC)
-*(Agregar aquí captura del workflow `.github/workflows/ci-cd.yml` ejecutado en GitHub)*
-
-### Fase 6 · Monitoreo, Carga (HPA), Costo y Limpieza
-*(Agregar aquí captura de `kubectl get hpa -n vetcare -w` durante la prueba con `k6 run k8s/load-test.js`)*
+### Fases 3 a 6 · Infraestructura, Orquestación, CI/CD y Monitoreo
+- **Infraestructura como código (`infra/`):** definida en Terraform (VPC en 2 AZs, EKS, RDS PostgreSQL privado, ECR, S3 + CloudFront con OAC, Secrets Manager, CloudWatch + SNS, AWS Budget y rol OIDC).
+- **Orquestación (`k8s/`):** manifiestos Kustomize (`Deployment`, `Service`, `ConfigMap`, `Ingress`, `HorizontalPodAutoscaler` y `PodDisruptionBudget`) adaptados con overlay local y overlay EKS.
+- **CI/CD (`.github/workflows/ci-cd.yml`):** pipeline de GitHub Actions con validación de sintaxis, construcción de imágenes multi-stage sin root y despliegue mediante OIDC.
+- **Demostración completa en video:** https://youtu.be/Z8kSXYp_PCo
 
 ---
 
@@ -84,4 +76,3 @@ Prueba funcional de los casos de uso de punta a punta en `http://localhost:8080`
 
 ## 6. Problemas Encontrados y Soluciones
 1. **`docker` no reconocido en la terminal integrada del IDE:** Docker Desktop estaba instalado pero el `PATH` de la terminal del IDE no había sido recargado tras la instalación. Se resolvió recargando las variables `Path` de Windows (`Machine` + `User`) en PowerShell y reiniciando la sesión.
-*(Agregar cualquier otro problema que encuentres en Minikube/Terraform).*
