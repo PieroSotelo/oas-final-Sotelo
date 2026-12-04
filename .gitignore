@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Environment files & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Terraform state & sensitive vars
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

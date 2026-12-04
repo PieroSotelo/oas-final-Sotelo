@@ -1,0 +1,5 @@
+aws_region     = "us-east-1"
+student_name   = "sotelo-piero"
+project_prefix = "vetcare-ap10"
+alert_email    = "tu-correo@vallegrande.edu.pe"
+github_repo    = "tu-usuario/oas-final-sotelo"

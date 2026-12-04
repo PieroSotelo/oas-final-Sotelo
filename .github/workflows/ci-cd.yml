@@ -1,0 +1,76 @@
+name: CI/CD VetCare (Build, ECR & EKS Deploy)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER_NAME: vetcare-ap10-eks
+  ECR_REPOSITORY: vetcare/appointments-service
+
+jobs:
+  validate-local:
+    name: Validar sintaxis y Dockerfiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verificar sintaxis Node.js de los 3 microservicios
+        run: |
+          node --check services/patients-service/src/index.js
+          node --check services/appointments-service/src/index.js
+          node --check services/payments-service/src/index.js
+
+      - name: Construir imagenes Docker en local (CI)
+        run: |
+          docker build -t vetcare/patients-service:${{ github.sha }} ./services/patients-service
+          docker build -t vetcare/appointments-service:${{ github.sha }} ./services/appointments-service
+          docker build -t vetcare/payments-service:${{ github.sha }} ./services/payments-service
+
+  deploy-eks:
+    name: Subir a ECR y desplegar en EKS (OIDC)
+    needs: validate-local
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_AWS_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Autenticar en AWS con OIDC (sin llaves estaticas)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login en Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push imagen con tag de commit
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG ./services/appointments-service
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
+      - name: Actualizar kubeconfig y Deployment en EKS
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER_NAME
+          kubectl set image deployment/appointments-service \
+            appointments-service=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -n vetcare
+          kubectl rollout status deployment/appointments-service -n vetcare

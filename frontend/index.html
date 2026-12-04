@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetCare — Gestión Veterinaria Cloud-Native</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">VC</span>
+        <div>
+          <h1>VetCare</h1>
+          <p>Plataforma de Gestión Veterinaria · Microservicios</p>
+        </div>
+      </div>
+      <div class="health-bar" id="healthBar">
+        <span class="pill loading" data-svc="patients">patients: ...</span>
+        <span class="pill loading" data-svc="appointments">appointments: ...</span>
+        <span class="pill loading" data-svc="payments">payments: ...</span>
+        <button class="btn btn-sm" id="btnRefreshAll" type="button">Actualizar todo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid-layout">
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- CU-01: Pacientes -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Pacientes (Mascotas y Tutores)</h2>
+        <span class="tag">patients-service</span>
+      </div>
+      <form id="patientForm" class="form-grid">
+        <input type="text" id="petName" placeholder="Nombre mascota (ej. Max)" required />
+        <select id="species" required>
+          <option value="Perro">Perro</option>
+          <option value="Gato">Gato</option>
+          <option value="Ave">Ave</option>
+          <option value="Otro">Otro</option>
+        </select>
+        <input type="text" id="breed" placeholder="Raza (ej. Labrador)" />
+        <input type="number" id="age" placeholder="Edad (años)" min="0" max="40" value="2" />
+        <input type="text" id="ownerName" placeholder="Nombre del tutor" required />
+        <input type="text" id="ownerPhone" placeholder="Teléfono (ej. 987654321)" required />
+        <input type="email" id="ownerEmail" placeholder="Correo (opcional)" class="full-span" />
+        <button type="submit" class="btn btn-primary full-span">Registrar Paciente</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Mascota</th>
+              <th>Especie / Raza</th>
+              <th>Tutor</th>
+              <th>Teléfono</th>
+            </tr>
+          </thead>
+          <tbody id="patientsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CU-02 & CU-03: Citas -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Agenda de Citas</h2>
+        <span class="tag">appointments-service → patients-service</span>
+      </div>
+      <form id="appointmentForm" class="form-grid">
+        <select id="appointmentPatientId" required>
+          <option value="">Selecciona un paciente...</option>
+        </select>
+        <input type="text" id="vetName" placeholder="Veterinario (ej. Dra. Gómez)" required />
+        <input type="text" id="reason" placeholder="Motivo (ej. Vacuna anual)" required />
+        <input type="datetime-local" id="scheduledAt" required />
+        <button type="submit" class="btn btn-primary full-span">Agendar Cita (valida paciente)</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Paciente</th>
+              <th>Veterinario / Motivo</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CU-04: Pagos -->
+    <section class="card full-width">
+      <div class="card-header">
+        <h2>3. Caja y Pagos Simulados</h2>
+        <span class="tag">payments-service → appointments-service</span>
+      </div>
+      <form id="paymentForm" class="form-inline">
+        <select id="paymentAppointmentId" required>
+          <option value="">Selecciona una cita...</option>
+        </select>
+        <input type="number" id="amount" placeholder="Monto S/." step="0.01" min="1" value="65.00" required />
+        <select id="method" required>
+          <option value="YAPE">YAPE</option>
+          <option value="PLIN">PLIN</option>
+          <option value="CARD">TARJETA</option>
+          <option value="CASH">EFECTIVO</option>
+          <option value="TRANSFER">TRANSFERENCIA</option>
+        </select>
+        <button type="submit" class="btn btn-success">Procesar Pago y Confirmar Cita</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ID Cita</th>
+              <th>Monto (S/.)</th>
+              <th>Método</th>
+              <th>Referencia</th>
+              <th>Estado</th>
+              <th>Fecha Pago</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      VetCare · Arquitectura de Microservicios (S13 | AP10) · Ejecución Local / Kubernetes
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
